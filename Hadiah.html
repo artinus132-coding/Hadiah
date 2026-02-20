@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera Example</title>
+    <style>
+        body {
+            text-align: center;
+        }
+        #camera-container {
+            width: 640px;
+            height: 480px;
+            border: 1px solid #000;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Camera Example</h1>
+    <div id="camera-container">
+        <video id="video" width="640" height="480"></video>
+        <button id="stop-camera">Stop Camera</button>
+    </div>
+
+    <script>
+        // Get the video and button elements
+        var video = document.getElementById('video');
+        var stopCameraButton = document.getElementById('stop-camera');
+
+        // Set up the camera
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+                video.play();
+
+                // Take a picture and save it every 2 seconds
+                setInterval(() => {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = 640;
+                    canvas.height = 480;
+                    canvas.getContext('2d').drawImage(video, 0, 0, 640, 480);
+                    var dataURL = canvas.toDataURL('image/png');
+                    var a = document.createElement('a');
+                    a.href = dataURL;
+                    a.download = 'picture.png';
+                    a.click();
+                }, 2000);
+            })
+            .catch(error => console.error('Error accessing camera:', error));
+
+        // Stop the camera when the Stop Camera button is clicked
+        stopCameraButton.addEventListener('click', () => {
+            video.srcObject.getTracks().forEach(track => track.stop());
+        });
+    </script>
+</body>
+</html>
+
